@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-primary shadow">
+    <div class="container">
+
+        <span class="navbar-brand fw-bold">
+            Intelligent Scholarship Assistant - Admin
+        </span>
+
+        <a href="{{ url_for('home') }}"
+           class="btn btn-light">
+            Home
+        </a>
+
+    </div>
+</nav>
+
+
+<div class="container py-4">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+
+        <h2 class="text-primary fw-bold">
+            Admin Dashboard
+        </h2>
+
+        <p class="text-muted">
+            Manage scholarships and monitor scholarship information.
+        </p>
+
+    </div>
+
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+
+        <!-- Total Scholarships -->
+        <div class="col-md-6 col-lg-3">
+
+            <div class="card border-0 shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <div class="fs-1">
+                        🎓
+                    </div>
+
+                    <h6 class="text-muted mt-2">
+                        Total Scholarships
+                    </h6>
+
+                    <h2 class="fw-bold text-primary">
+                        {{ scholarships|length }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Students -->
+        <div class="col-md-6 col-lg-3">
+
+            <div class="card border-0 shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <div class="fs-1">
+                        👨‍🎓
+                    </div>
+
+                    <h6 class="text-muted mt-2">
+                        Students
+                    </h6>
+
+                    <h2 class="fw-bold text-success">
+                        {{ total_students }}
+                    </h2>
+
+                    <small class="text-muted">
+                        Student management
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Applications -->
+        <div class="col-md-6 col-lg-3">
+
+            <div class="card border-0 shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <div class="fs-1">
+                        📝
+                    </div>
+
+                    <h6 class="text-muted mt-2">
+                        Applications
+                    </h6>
+
+                    <h2 class="fw-bold text-warning">
+                        {{ total_applications }}
+                    </h2>
+
+                    <small class="text-muted">
+                        Application tracking
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Pending -->
+        <div class="col-md-6 col-lg-3">
+
+            <div class="card border-0 shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <div class="fs-1">
+                        ⏳
+                    </div>
+
+                    <h6 class="text-muted mt-2">
+                        Pending
+                    </h6>
+
+                    <h2 class="fw-bold text-danger">
+                        {{ pending_applications }}
+                    </h2>
+
+                    <small class="text-muted">
+                        Pending applications
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Add Scholarship -->
+    <div class="card shadow border-0 mb-4">
+
+        <div class="card-body p-4">
+
+            <h4 class="text-primary fw-bold mb-3">
+                ➕ Add New Scholarship
+            </h4>
+
+            <form method="POST">
+
+                <div class="row">
+
+                    <!-- Scholarship Name -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Scholarship Name
+                        </label>
+
+                        <input type="text"
+                               name="name"
+                               class="form-control"
+                               placeholder="Enter scholarship name"
+                               required>
+
+                    </div>
+
+
+                    <!-- Minimum Percentage -->
+                    <div class="col-md-3 mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Minimum Percentage
+                        </label>
+
+                        <input type="number"
+                               name="percentage"
+                               class="form-control"
+                               placeholder="Example: 75"
+                               min="0"
+                               max="100"
+                               step="0.01"
+                               required>
+
+                    </div>
+
+
+                    <!-- Income -->
+                    <div class="col-md-3 mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Income Limit (₹)
+                        </label>
+
+                        <input type="number"
+                               name="income"
+                               class="form-control"
+                               placeholder="Example: 300000"
+                               min="0"
+                               required>
+
+                    </div>
+
+
+                    <!-- Category -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Category
+                        </label>
+
+                        <select name="category"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Select Category
+                            </option>
+
+                            <option value="All">
+                                All
+                            </option>
+
+                            <option value="Open">
+                                Open
+                            </option>
+
+                            <option value="OBC">
+                                OBC
+                            </option>
+
+                            <option value="SC">
+                                SC
+                            </option>
+
+                            <option value="ST">
+                                ST
+                            </option>
+
+                            <option value="NT-C">
+                                NT-C
+                            </option>
+
+                            <option value="VJNT">
+                                VJNT
+                            </option>
+
+                            <option value="EWS">
+                                EWS
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Amount -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Fixed Amount (₹), if applicable
+                        </label>
+
+                        <input type="number"
+                               name="amount"
+                               class="form-control"
+                               placeholder="Example: 50000"
+                               min="0"
+                               required>
+
+                    </div>
+
+                    <!-- Benefit details for schemes where the benefit varies -->
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-semibold">Benefit Details</label>
+                        <textarea name="benefit_details"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Example: Eligible tuition/exam fee reimbursement and maintenance allowance; actual benefit depends on scheme rules."></textarea>
+                        <small class="text-muted">Use this for fee reimbursement or benefits that vary by course/eligibility. Do not enter an estimated amount as an official fixed amount.</small>
+                    </div>
+
+                </div>
+
+
+                <button type="submit"
+                        class="btn btn-primary px-4">
+
+                    Add Scholarship
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Scholarship List -->
+    <div class="card shadow border-0">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h4 class="text-primary fw-bold mb-0">
+                    📚 Available Scholarships
+                </h4>
+
+                <span class="badge bg-primary">
+                    {{ scholarships|length }} Scholarships
+                </span>
+
+            </div>
+
+
+            {% if scholarships %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-primary">
+
+                        <tr>
+
+                            <th>#</th>
+                            <th>Scholarship</th>
+                            <th>Min %</th>
+                            <th>Income Limit</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Benefit Details</th>
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for scholarship in scholarships %}
+
+                        <tr>
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+                            <td class="fw-semibold">
+
+                                {{ scholarship["name"] }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ scholarship["percentage"] }}%
+
+                            </td>
+
+
+                            <td>
+
+                                ₹{{ scholarship["income"] }}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if scholarship["category"] == "All" %}
+
+                                    <span class="badge bg-success">
+                                        All Categories
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-info text-dark">
+                                        {{ scholarship["category"] }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td class="text-success fw-bold">
+                                {% if scholarship["amount"] and scholarship["amount"]|float > 0 %}
+                                    ₹{{ scholarship["amount"] }}
+                                {% else %}
+                                    Varies / See details
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ scholarship["benefit_details"] or "Not specified" }}
+                            </td>
+
+                            <td>
+
+                                <a href="{{ url_for(
+                                    'delete_scholarship',
+                                    id=scholarship['id']
+                                ) }}"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm(
+                                       'Are you sure you want to delete this scholarship?'
+                                   );">
+
+                                    Delete
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% else %}
+
+            <div class="alert alert-info mb-0">
+
+                No scholarships added yet.
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+    <!-- Application Management -->
+
+<div class="card shadow border-0 mt-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h4 class="text-primary fw-bold mb-0">
+                📝 Application Management
+            </h4>
+
+            <span class="badge bg-dark">
+                {{ applications|length }} Applications
+            </span>
+
+        </div>
+
+
+        {% if applications %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>#</th>
+                        <th>Student Name</th>
+                        <th>PRN</th>
+                        <th>Scholarship</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for application in applications %}
+
+                    <tr>
+
+                        <td>
+                            {{ loop.index }}
+                        </td>
+
+                        <td class="fw-semibold">
+                            {{ application["student_name"] }}
+                        </td>
+
+                        <td>
+                            {{ application["student_prn"] }}
+                        </td>
+
+                        <td>
+                            {{ application["scholarship_name"] }}
+                        </td>
+
+                        <td>
+
+                            {% if application["status"] == "Approved" %}
+
+                                <span class="badge bg-success">
+                                    Approved
+                                </span>
+
+                            {% elif application["status"] == "Rejected" %}
+
+                                <span class="badge bg-danger">
+                                    Rejected
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Pending
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{{ url_for(
+                                'update_application',
+                                id=application['id'],
+                                status='Approved'
+                            ) }}"
+                            class="btn btn-success btn-sm">
+                                Approve
+                            </a>
+
+
+                            <a href="{{ url_for(
+                                'update_application',
+                                id=application['id'],
+                                status='Rejected'
+                            ) }}"
+                            class="btn btn-danger btn-sm">
+                                Reject
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-info mb-0">
+            No applications found.
+        </div>
+
+        {% endif %}
+
+
+</div>
+
+</div>
+
+
+<!-- Footer -->
+<footer class="text-center text-muted py-4">
+
+    Intelligent Scholarship Assistant
+
+</footer>
+
+
+</body>
+</html>

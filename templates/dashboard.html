@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Intelligent Scholarship Assistant - Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #173b70;
+        }
+
+        .navbar-brand, .navbar .nav-link {
+            color: white !important;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #173b70, #2878bd);
+            color: white;
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .section-title {
+            color: #173b70;
+            font-weight: 700;
+        }
+
+        .scholarship-card {
+            border: 1px solid #e1e7f0;
+            border-radius: 12px;
+            padding: 18px;
+            height: 100%;
+            background: white;
+        }
+
+        .profile-photo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+        }
+
+        .info-label {
+            color: #667085;
+            font-size: 13px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .catalogue-card {
+            border: 1px solid #e1e7f0;
+            border-radius: 12px;
+            height: 100%;
+        }
+
+        .catalogue-card .card-body {
+            padding: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand fw-bold"
+           href="{{ url_for('dashboard') }}">
+            🎓 Intelligent Scholarship Assistant
+        </a>
+
+        <button class="navbar-toggler bg-light" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarMenu"
+                aria-controls="navbarMenu"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMenu">
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('profile') }}">My Profile</a>
+                <a class="nav-link" href="{{ url_for('my_applications') }}">My Applications</a>
+                <a class="nav-link" href="{{ url_for('bot') }}">Scholarship Bot</a>
+                <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Welcome Section -->
+    <section class="hero mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-9">
+                <h2>Welcome, {{ student['name'] }}! 👋</h2>
+                <p class="mb-0">
+                    Find scholarships that match your academic profile.
+                </p>
+            </div>
+
+            <div class="col-md-3 text-md-end mt-3 mt-md-0">
+                {% if student['photo'] %}
+                    <img class="profile-photo"
+                         src="{{ url_for('static', filename=student['photo']) }}"
+                         alt="Student photo">
+                {% else %}
+                    <div class="profile-photo d-inline-flex align-items-center
+                                justify-content-center bg-light text-primary fs-1">
+                        👩‍🎓
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Student Profile -->
+    <section class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="section-title mb-0">👤 Student Profile</h4>
+            <a href="{{ url_for('profile') }}"
+               class="btn btn-outline-primary btn-sm">
+                Edit Profile
+            </a>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="info-label">Full Name</div>
+                <div class="info-value">{{ student['name'] or 'Not provided' }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">PRN Number</div>
+                <div class="info-value">{{ student['prn'] or 'Not provided' }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Email</div>
+                <div class="info-value">{{ student['email'] or 'Not provided' }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Mobile</div>
+                <div class="info-value">{{ student['mobile'] or 'Not provided' }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">College</div>
+                <div class="info-value">{{ student['college'] or 'Not provided' }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Branch</div>
+                <div class="info-value">
+                    {{ student['branch'] or student['course'] or 'Not provided' }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Year / Semester</div>
+                <div class="info-value">
+                    {{ student['year'] or 'Not provided' }}
+                    {% if student['semester'] %}
+                        / {{ student['semester'] }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Percentage</div>
+                <div class="info-value">
+                    {% if student['percentage'] is not none %}
+                        {{ student['percentage'] }}%
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Annual Family Income</div>
+                <div class="info-value">
+                    {% if student['income'] is not none %}
+                        ₹{{ student['income'] }}
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Category</div>
+                <div class="info-value">{{ student['category'] or 'Not provided' }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Gender</div>
+                <div class="info-value">{{ student['gender'] or 'Not provided' }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">City / District</div>
+                <div class="info-value">
+                    {% if student['city'] or student['district'] %}
+                        {{ student['city'] or '' }}
+                        {% if student['district'] %}
+                            {% if student['city'] %}, {% endif %}
+                            {{ student['district'] }}
+                        {% endif %}
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- File Upload -->
+    <section class="section-card">
+        <h4 class="section-title mb-3">📄 Upload Documents</h4>
+
+        <p class="text-muted">
+            Upload your scholarship documents. Accepted formats:
+            PDF, PNG, JPG and JPEG. Maximum file size: 10 MB.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('upload_document') }}"
+              enctype="multipart/form-data">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label class="form-label" for="document_type">
+                        Document Type
+                    </label>
+
+                    <select class="form-select"
+                            id="document_type"
+                            name="document_type"
+                            required>
+                        <option value="">Select document type</option>
+                        <option value="Marksheet">Marksheet</option>
+                        <option value="Income Certificate">Income Certificate</option>
+                        <option value="Caste Certificate">Caste Certificate</option>
+                        <option value="Caste Validity Certificate">Caste Validity Certificate</option>
+                        <option value="Bonafide Certificate">Bonafide Certificate</option>
+                        <option value="College ID Card">College ID Card</option>
+                        <option value="Passport-size Photo">Passport-size Photo</option>
+                        <option value="Signature">Signature</option>
+                        <option value="Domicile Certificate">Domicile Certificate</option>
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label" for="document">Choose File</label>
+
+                    <input class="form-control"
+                           id="document"
+                           type="file"
+                           name="document"
+                           accept=".pdf,.png,.jpg,.jpeg"
+                           required>
+
+                    <small class="text-muted">PDF, PNG, JPG or JPEG</small>
+                </div>
+
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" type="submit">
+                        ⬆ Upload Document
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+        <hr>
+
+        <h5 class="mb-3">My Uploaded Documents</h5>
+
+        {% if documents %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Document Type</th>
+                            <th>File Name</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for doc in documents %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ doc['document_type'] }}</td>
+                                <td>{{ doc['original_filename'] }}</td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       href="{{ url_for('view_document', document_id=doc['id']) }}">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No documents uploaded yet.</p>
+        {% endif %}
+    </section>
+
+    <!-- Recommended Scholarships -->
+    <section class="section-card">
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-center gap-2 mb-3">
+            <h4 class="section-title mb-0">🎓 Recommended Scholarships</h4>
+
+            <a class="btn btn-outline-primary btn-sm"
+               href="{{ url_for('scholarship_catalog') }}">
+                📚 View All Scholarship Schemes
+            </a>
+        </div>
+
+        <p class="text-muted">
+            Recommendations are based on the eligibility information
+            available in the application's scholarship database.
+        </p>
+
+        <!-- Search and Filter -->
+        <form method="GET"
+              action="{{ url_for('dashboard') }}"
+              class="row g-2 mb-4">
+
+            <div class="col-md-5">
+                <input type="text"
+                       class="form-control"
+                       name="search"
+                       placeholder="Search scholarship"
+                       value="{{ request.args.get('search', '') }}">
+            </div>
+
+            <div class="col-md-4">
+                <select class="form-select" name="category">
+                    <option value="">All Categories</option>
+
+                    {% for cat in ['SC', 'ST', 'OBC', 'VJNT', 'SBC', 'EBC', 'OPEN', 'NT-C', 'All'] %}
+                        <option value="{{ cat }}"
+                            {% if request.args.get('category', '').lower() == cat.lower() %}
+                                selected
+                            {% endif %}>
+                            {{ cat }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit">
+                    Search
+                </button>
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="btn btn-outline-secondary">
+                    Reset
+                </a>
+            </div>
+        </form>
+
+        {% if scholarships %}
+            <div class="row g-3">
+                {% for scholarship in scholarships %}
+                    <div class="col-lg-6">
+                        <div class="scholarship-card">
+
+                            <div class="d-flex justify-content-between
+                                        align-items-start gap-2">
+                                <h5 class="text-primary">
+                                    {{ scholarship['name'] }}
+                                </h5>
+
+                                {% if scholarship['match_score'] is defined %}
+                                    <span class="badge bg-success">
+                                        Match: {{ scholarship['match_score'] }}%
+                                    </span>
+                                {% elif scholarship['score'] is defined %}
+                                    <span class="badge bg-success">
+                                        Match: {{ scholarship['score'] }}%
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if scholarship['amount'] is defined %}
+                                <h4 class="text-success mt-3">
+                                    ₹{{ scholarship['amount'] }}
+                                </h4>
+                            {% endif %}
+
+                            {% if scholarship['percentage'] is defined %}
+                                <p class="mb-2">
+                                    <strong>Required Percentage:</strong>
+                                    {{ scholarship['percentage'] }}%
+                                </p>
+                            {% endif %}
+
+                            <p class="mb-2">
+                                <strong>Category:</strong>
+                                {{ scholarship['category'] or 'All' }}
+                            </p>
+
+                            {% if scholarship['income_limit'] is defined %}
+                                <p class="mb-2">
+                                    <strong>Income Limit:</strong>
+                                    ₹{{ scholarship['income_limit'] }}
+                                </p>
+                            {% elif scholarship['income'] is defined %}
+                                <p class="mb-2">
+                                    <strong>Income Limit:</strong>
+                                    ₹{{ scholarship['income'] }}
+                                </p>
+                            {% endif %}
+
+                            {% if scholarship['reason'] is defined %}
+                                <p class="text-muted mb-3">
+                                    <strong>Why recommended:</strong>
+                                    {% if scholarship['reason'] is string %}
+                                        {{ scholarship['reason'] }}
+                                    {% else %}
+                                        {{ scholarship['reason'] | join(' ') }}
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+
+                            {% if scholarship['status'] is defined and scholarship['status'] %}
+                                <p>
+                                    <strong>Application Status:</strong>
+                                    {{ scholarship['status'] }}
+                                </p>
+                            {% endif %}
+
+                            {% if scholarship['potential_match'] is defined
+                                  and scholarship['potential_match'] %}
+                                <p class="text-warning mb-0">
+                                    Eligibility verification required before applying.
+                                    Check the official scheme details.
+                                </p>
+                            {% else %}
+                                <a class="btn btn-primary"
+                                   href="{{ url_for('apply_scholarship', scholarship_id=scholarship['id']) }}">
+                                    Apply Now
+                                </a>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                No matching scholarships found in the recommendations.
+                Please check the Scholarship Catalogue for available schemes.
+                <br><br>
+
+                <a class="btn btn-primary"
+                   href="{{ url_for('scholarship_catalog') }}">
+                    📚 View All Scholarship Schemes
+                </a>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Scholarship Catalogue -->
+    <section class="section-card">
+        <h4 class="section-title mb-3">📚 Scholarship Catalogue</h4>
+
+        <p class="text-muted">
+            Browse scholarship schemes available in the catalogue.
+            Check the official portal for current eligibility, benefits
+            and application deadlines before applying.
+        </p>
+
+        {% if catalog_scholarships %}
+            <div class="row g-3">
+                {% for scholarship in catalog_scholarships %}
+                    <div class="col-md-6">
+                        <div class="card catalogue-card">
+                            <div class="card-body">
+                                <h5 class="text-primary">
+                                    {{ scholarship['name'] }}
+                                </h5>
+
+                                <p class="mb-2">
+                                    <strong>Category:</strong>
+                                    {{ scholarship['category'] or 'All' }}
+                                </p>
+
+                                <p class="mb-2">
+                                    <strong>Department:</strong>
+                                    {{ scholarship['department'] or 'Not specified' }}
+                                </p>
+
+                                <p class="mb-2">
+                                    {{ scholarship['benefit_details'] or
+                                       'Check the official portal for details.' }}
+                                </p>
+
+                                {% if scholarship['verification_status'] %}
+                                    <small class="text-secondary">
+                                        Information status:
+                                        {{ scholarship['verification_status'] }}
+                                    </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-warning">
+                Catalogue data has not been provided to the dashboard.
+                Check that app.py sends the catalog_scholarships variable
+                and that the catalogue table exists in the database.
+            </div>
+        {% endif %}
+    </section>
+
+    <div class="text-center text-muted pb-4">
+        Intelligent Scholarship Assistant | Student Dashboard
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
